@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SARI EDACOS</title>
+</head>
+<body>
+    <h1>SARI EDACOS</h1>
+    <div id="parte1">
+        <label>
+            Digite o Salário inicial:
+            <br>
+            <input type="text" id="ipt_salarioInicial">
+            <br>
+        </label>
+        <label>
+            Digite o Salário Final:
+            <br>
+            <input type="text" id="ipt_salarioFinal">
+            <br>
+        </label>
+        <label>
+            <select id="select_mes">
+                <option value="#" disabled selected>Selecione um mês</option>
+                <option value="1">Janeiro</option>
+                <option value="2">Fevereiro</option>
+                <option value="3">Março</option>
+                <option value="4">Abril</option>
+                <option value="5">Maio</option>
+                <option value="6">Junho</option>
+                <option value="7">Julho</option>
+                <option value="8">Agosto</option>
+                <option value="9">Setembro</option>
+                <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
+                <option value="12">Dezembro</option>
+            </select>
+        </label>
+        <button onclick="registrar()">Registrar Parâmetros</button>
+        <div id="div_msg1"></div>
+        <div id="div_msg2"></div>
+        <div id="div_msg3"></div>
+    </div>
+    <div id="parte2" style="display: none;">
+        <label>
+            Digite o nome do funcionário:
+            <br>
+            <input type="text" id="ipt_nome">
+            <br>
+        </label>
+        <label>
+            Digite o valor do salário:
+            <br>
+            <input type="text" id="ipt_salario">
+            <br>
+        </label>
+        <label>
+            Cadeira de Praia:
+            <br>
+            <input type="number" id="ipt_cadeiraPraia">
+            <br>
+        </label>
+        <label>
+            Cadeira de Jardim:
+            <br>
+            <input type="number" id="ipt_cadeiraJardim">
+            <br>
+        </label>
+        <label>
+            Cadeira de Pesca:
+            <br>
+            <input type="number" id="ipt_cadeiraPesca">
+            <br>
+        </label>
+
+        <button onclick="pagar()">Pagar Salário</button>
+        <div id="div_msg"></div>
+    </div>
+    <div id="parte3" style="display: none;">
+        <button onclick="encerrar()">Encerrar o Dia</button>
+    </div>
+</body>
+</html>
+<script>
+
+    // Parte 1
+    var salarioInicial = 0;
+    var salarioFinal = 0;
+    var mes = "";
+    function registrar() {
+        div_msg1.innerHTML = ``;
+        div_msg2.innerHTML = ``;
+        div_msg3.innerHTML = ``;
+        salarioInicial = Number(ipt_salarioInicial.value);
+        salarioFinal = Number(ipt_salarioFinal.value);
+        mes = select_mes.value;
+
+        if (salarioInicial > 3000 && salarioFinal < (salarioInicial * 4) && !isNaN(mes) && salarioFinal >= salarioInicial) { // se caso o salario final não for maior igual que o salario inicial nas outras validações, pode quebrar meu código.
+            parte1.style.display = "none";
+            parte2.style.display = "block";
+        }
+
+        if (salarioInicial <= 3000) {
+            div_msg1.innerHTML += `O menor salário da Sari Edacos é R$ 3000! Insira o salário correto. <br>`;
+        }
+
+        if (salarioFinal >= (salarioInicial * 4) || salarioFinal < salarioInicial) {
+            div_msg2.innerHTML += `Acho que você inseriu o salário errado, por favor verifique novamente. <br>`;  
+        }
+
+        if (isNaN(mes)) { // caso eu queria verificar se é número é só colocar um ! no começo do isNaN, ex: !isNan.
+            div_msg3.innerHTML += `Selecione algum mês correspondente. <br>`;
+        }
+    }
+
+    // Parte 2
+    var total = 0;
+    function pagar() {
+        parte1.style.display = "none";
+        parte3.style.display = "block";
+        var nome = ipt_nome.value;
+        var salario = Number(ipt_salario.value);
+        var cadeiraPraia = Number(ipt_cadeiraPraia.value);
+        var cadeiraJardim = Number(ipt_cadeiraJardim.value);
+        var cadeiraPesca = Number(ipt_cadeiraPesca.value);
+        var valorCadeiraPraia = cadeiraPraia * 100;
+        var valorCadeiraJardim = cadeiraJardim * 120;
+        var valorCadeiraPesca = cadeiraPesca * 80;
+        var descontoJardim = 0;
+        var descontoPesca = 0;
+        var descontoPraia = 0;
+
+        if (nome != "" && salario >= salarioInicial && cadeiraPraia >= 0 && cadeiraJardim >= 0 && cadeiraPesca >= 0) {
+            
+            // Primeiro Desconto
+            if ((mes >= 1 && mes <= 5) || (mes >= 10)) {
+                descontoJardim = valorCadeiraJardim * 0.072;
+                valorCadeiraJardim = valorCadeiraJardim - descontoJardim;
+            }
+
+            if (cadeiraPesca > 3 && mes >= 4 && mes < 10) {
+                descontoPesca = valorCadeiraPesca * 0.0609;
+                valorCadeiraPesca = valorCadeiraPesca - descontoPesca;
+            }
+
+            total = valorCadeiraJardim + valorCadeiraPesca + valorCadeiraPraia;
+
+            // Segundo Desconto
+            if (total > 400 && cadeiraPraia == 0 && cadeiraPesca >= 1) {
+                descontoPesca = total * 0.025;
+                total = total - descontoPesca;
+            }
+
+            if (valorCadeiraJardim > valorCadeiraPraia && valorCadeiraJardim > valorCadeiraPesca) {
+                descontoJardim = total * 0.055;
+                total = total - descontoJardim;
+            }
+            
+            var salarioLiquido = salario - total; // salario menos os descontos coletados acima
+            
+            if ((salario >= salarioInicial && salario <= salarioFinal && total > salario * 0.305) || (salario > salarioFinal && total > salario * 0.2075)) {
+                if (salario >= salarioInicial && salario <= salarioFinal && total > salario * 0.305) {
+                div_msg.innerHTML += `O valor total ultrapassa 30,5% do seu salário! <br>`;
+                } else {
+                    div_msg.innerHTML += `O valor total ultrapassa 20,75% do seu salário! <br>`;
+                }
+            } else {
+                div_msg.innerHTML += `Extrato: <br>
+                Nome: ${nome} <br>
+                Salário Bruto: ${salario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} <br>
+                Salário Líquido: ${salarioLiquido.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} <br> <br>
+                Cadeira de Praia      <br>
+                Quantidade: ${cadeiraPraia} <br>
+                Valor Inicial: ${valorCadeiraPraia} <br>
+                Desconto Aplicado: ${descontoPraia.toFixed(2)} <br> <br>
+
+                Cadeira de Pesca     <br>
+                Quantidade: ${cadeiraPesca} <br>
+                Valor Inicial: ${valorCadeiraPesca} <br>
+                Desconto Aplicado: ${descontoPesca.toFixed(2)} <br> <br>
+
+                Cadeira de Jardim     <br>
+                Quantidade: ${cadeiraJardim} <br>
+                Valor Inicial: ${valorCadeiraJardim} <br>
+                Desconto Aplicado: ${descontoJardim.toFixed(2)}`;
+
+                var auxilio = salarioLiquido;
+                var cedulas = [0, 0, 0, 0, 0];
+                if (auxilio >= 200) {
+                    cedulas[0] = (Math.floor(auxilio / 200));
+                    auxilio = auxilio % 200;
+                }
+                if (auxilio >= 50) {
+                    cedulas[1] = (Math.floor(auxilio / 50));
+                    auxilio = auxilio % 50;
+                }
+                if (auxilio >= 20) {
+                    cedulas[2] = (Math.floor(auxilio / 20));
+                    auxilio = auxilio % 20;
+                }
+                if (auxilio >= 5) {
+                    cedulas[3] = (Math.floor(auxilio / 5));
+                    auxilio = auxilio % 5;
+                }
+                if (auxilio >= 1) {
+                    cedulas[4] = (Math.floor(auxilio / 1));
+                    auxilio = auxilio % 1;
+                }
+                div_msg.innerHTML += `<br> Para fazer o pagamento de ${salarioLiquido.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}, serão necessárias ${cedulas[0]} de R$200,00, ${cedulas[1]} de R$ 50,00, ${cedulas[2]} de R$20,00, ${cedulas[3]} de R$ 5,00 e ${cedulas[4]} de R$ 1,00`;
+            }
+        } else if(nome == "") {
+
+            div_msg.innerHTML = `Preencha o campo nome acima! <br>`;
+        } else if (salario < salarioInicial) {
+            div_msg.innerHTML += `O salário inserido não está condizente, por favor preencha novamente! <br>`;
+        } else {
+            div_msg.innerHTML += `Valor inserido incorreto no(s) campo(s) cadeira(s), por favor preencha novamente! <br>`;
+        }
+    }
+
+     // Parte 3
+    function encerrar() {
+        div_msg.innerHTML = "";
+        var cadeiraPraia = Number(ipt_cadeiraPraia.value);
+        var cadeiraJardim = Number(ipt_cadeiraJardim.value);
+        var cadeiraPesca = Number(ipt_cadeiraPesca.value);
+        var valorCadeiraPraia = cadeiraPraia * 100;
+        var valorCadeiraJardim = cadeiraJardim * 120;
+        var valorCadeiraPesca = cadeiraPesca * 80;
+
+        var totalCadeiras = cadeiraJardim + cadeiraPesca + cadeiraPraia;
+        var valorTotalCadeiras = valorCadeiraJardim + valorCadeiraPesca + valorCadeiraPraia;
+        
+        // Percentual da proporção de quantidade
+        var percentualQtdJardim = (cadeiraJardim / totalCadeiras) * 100;
+        var percentualQtdPesca = (cadeiraPesca / totalCadeiras) * 100;
+        var percentualQtdPraia = (cadeiraPraia / totalCadeiras) * 100;
+
+        // Percentual do valor total
+        var percentualValorJardim = (valorCadeiraJardim / valorTotalCadeiras) * 100;
+        var percentualValorPesca = (valorCadeiraPesca / valorTotalCadeiras) * 100;
+        var percentualValorPraia = (valorCadeiraPraia / valorTotalCadeiras) * 100;
+
+        div_msg.innerHTML = `<h3> Resumo das Vendas: </h3>
+        <p> <b> Cadeiras de Praia: </b> <br>
+        Unidades: ${cadeiraPraia} <br>
+        Preço: R$ ${valorCadeiraPraia} <br>
+        Percentual do valor total: ${percentualValorPraia}% <br> 
+        Perceentual da quantidade total das vendas: ${percentualQtdPraia}% <br> <br>
+        
+        <p> <b> Cadeiras de Pesca: </b> <br>
+        Unidades: ${cadeiraPesca} <br>
+        Preço: R$ ${valorCadeiraPesca} <br>
+        Percentual do valor total: ${percentualValorPesca}% <br> 
+        Perceentual da quantidade total das vendas: ${percentualQtdPesca}% <br> <br>
+
+        <p> <b> Cadeiras de Jardim: </b> <br>
+        Unidades: ${cadeiraJardim} <br>
+        Preço: R$ ${valorCadeiraJardim} <br>
+        Percentual do valor total: ${percentualValorJardim}% <br> 
+        Perceentual da quantidade total das vendas: ${percentualQtdJardim}%</p>`;
+    }
+</script>
